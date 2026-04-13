@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACE-Step Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #080808;
+      --surface:     #111111;
+      --surface-2:   #1a1a1a;
+      --surface-3:   #222222;
+      --border:      #282828;
+      --accent:      #7c6aff;
+      --accent-dim:  #5a4dcc;
+      --accent-glow: rgba(124, 106, 255, 0.2);
+      --wave:        #7c6aff;
+      --progress:    #4dff91;
+      --text:        #e8e8e8;
+      --text-muted:  #555;
+      --text-faint:  #333;
+      --error:       #ff4d4d;
+      --success:     #4dff91;
+      --radius:      10px;
+      --radius-lg:   14px;
+      --font:        'Inter', system-ui, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────────────── */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────────────── */
+    header {
+      padding: 36px 0 28px;
+      text-align: center;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .wordmark-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .wordmark-text {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .wordmark-text span {
+      color: var(--accent);
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ── Inputs ───────────────────────────────────────────────────────────── */
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      padding: 10px 12px;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: rgba(124, 106, 255, 0.5);
+    }
+
+    textarea::placeholder, input::placeholder {
+      color: var(--text-faint);
+    }
+
+    #prompt-input {
+      height: 60px;
+      font-size: 14px;
+    }
+
+    #lyrics-input {
+      height: 180px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .lyrics-hint {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lyrics-hint code {
+      background: var(--surface-3);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--accent);
+      font-size: 11px;
+    }
+
+    /* ── Inspire button (inline) ──────────────────────────────────────────── */
+    .inspire-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .inspire-btn:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: rgba(124, 106, 255, 0.4);
+    }
+
+    .inspire-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── Generate button ──────────────────────────────────────────────────── */
+    .generate-btn {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      transition: box-shadow 0.2s, transform 0.1s, background 0.15s;
+      box-shadow: 0 0 24px var(--accent-glow);
+      margin-bottom: 12px;
+    }
+
+    .generate-btn:hover:not(:disabled) {
+      box-shadow: 0 0 40px rgba(124, 106, 255, 0.35);
+    }
+
+    .generate-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .generate-btn:disabled {
+      background: var(--accent-dim);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .generate-btn.loading {
+      animation: pulse-glow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 24px var(--accent-glow); }
+      50%       { box-shadow: 0 0 48px rgba(124, 106, 255, 0.45); }
+    }
+
+    /* ── Advanced section ─────────────────────────────────────────────────── */
+    details {
+      margin-bottom: 12px;
+    }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 0;
+      user-select: none;
+      letter-spacing: 0.03em;
+      outline: none;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    details summary::before {
+      content: '›';
+      font-size: 16px;
+      line-height: 1;
+      transition: transform 0.2s;
+      display: inline-block;
+      color: var(--text-faint);
+    }
+
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    details[open] summary {
+      color: var(--text);
+    }
+
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      outline: none;
+      border: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .range-value {
+      font-size: 12px;
+      color: var(--text);
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"] {
+      width: 100%;
+    }
+
+    input[type="text"] {
+      width: 100%;
+    }
+
+    /* ── Output section ───────────────────────────────────────────────────── */
+    .output-section {
+      margin-bottom: 32px;
+    }
+
+    .output-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      animation: fade-in 0.3s ease;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #waveform {
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .playback-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: box-shadow 0.15s, transform 0.1s;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .play-btn:hover { box-shadow: 0 0 22px rgba(124, 106, 255, 0.4); }
+    .play-btn:active { transform: scale(0.95); }
+
+    .time-display {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex: 1;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .download-btn:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* ── Status bar ───────────────────────────────────────────────────────── */
+    .status-bar {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px 0;
+      min-height: 30px;
+      transition: color 0.2s;
+    }
+
+    .status-bar.error {
+      color: var(--error);
+    }
+
+    .status-bar.success {
+      color: var(--success);
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────────── */
+    footer {
+      margin-top: auto;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--text); }
+
+    /* ── Spinner ──────────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Mobile ───────────────────────────────────────────────────────────── */
+    @media (max-width: 540px) {
+      .advanced-grid { grid-template-columns: 1fr; }
+      .field-group.full-width { grid-column: 1; }
+      header { padding: 24px 0 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header>
+      <div class="wordmark">
+        <div class="wordmark-icon">♪</div>
+        <div class="wordmark-text">ACE<span>-Step</span> Studio</div>
+      </div>
+      <p>Turbo music generation · 8 steps · ~2s for 60s of audio</p>
+    </header>
+
+    <!-- Style / Tags card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-label">Style &amp; Tags</span>
+        <button class="inspire-btn" id="inspire-btn">✨ Inspire me</button>
+      </div>
+      <textarea
+        id="prompt-input"
+        placeholder="lo-fi, chill, jazzy piano, female vocals, rain ambiance..."
+      ></textarea>
+    </div>
+
+    <!-- Lyrics card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-label">Lyrics</span>
+      </div>
+      <textarea
+        id="lyrics-input"
+        placeholder="[verse]&#10;Write your verse lyrics here...&#10;&#10;[chorus]&#10;Your chorus goes here...&#10;&#10;[bridge]&#10;Optional bridge..."
+      ></textarea>
+      <p class="lyrics-hint">
+        Use <code>[verse]</code> <code>[chorus]</code> <code>[bridge]</code> section markers
+      </p>
+    </div>
+
+    <!-- Generate button -->
+    <button class="generate-btn" id="generate-btn">Generate</button>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="status-bar"></div>
+
+    <!-- Advanced options -->
+    <details id="advanced-details">
+      <summary>Advanced Options</summary>
+      <div class="advanced-grid">
+
+        <div class="field-group">
+          <span class="field-label">Duration (seconds)</span>
+          <div class="field-row">
+            <input type="range" id="duration-slider" min="10" max="240" step="5" value="60" />
+            <span class="range-value" id="duration-value">60s</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Seed (−1 = random)</span>
+          <input type="number" id="seed-input" value="-1" min="-1" max="2147483647" />
+        </div>
+
+        <div class="field-group full-width">
+          <span class="field-label">LoRA (HF repo ID or leave blank)</span>
+          <input type="text" id="lora-path-input" placeholder="e.g. ACE-Step/ACE-Step-v1-chinese-rap-LoRA" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">LoRA Weight</span>
+          <div class="field-row">
+            <input type="range" id="lora-weight-slider" min="0" max="2" step="0.05" value="0.8" />
+            <span class="range-value" id="lora-weight-value">0.8</span>
+          </div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- Output panel (hidden until generation completes) -->
+    <div class="output-section" id="output-section" style="display:none">
+      <div class="output-card">
+        <div id="waveform"></div>
+        <div class="playback-controls">
+          <button class="play-btn" id="play-btn" title="Play / Pause">▶</button>
+          <span class="time-display" id="time-display">0:00 / 0:00</span>
+          <a class="download-btn" id="download-btn" download="ace-step-output.wav">
+            ⬇ Download
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.container -->
+
+  <footer>
+    <div class="container">
+      Powered by <a href="https://github.com/ace-step/ACE-Step" target="_blank">ACE-Step</a>
+      ·
+      <a href="https://huggingface.co/ACE-Step/acestep-v15-xl-turbo" target="_blank">Model card</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    // ── ZeroGPU auth handshake ─────────────────────────────────────────────────
+    // Without this, requests in the HF iframe are treated as anonymous (2 min GPU
+    // quota instead of 25 min for logged-in users), causing generation to fail.
+    const ZEROGPU_HEADERS_MSG = "supports-zerogpu-headers";
+    window.addEventListener("message", (event) => {
+      if (event.data === ZEROGPU_HEADERS_MSG) {
+        window.supports_zerogpu_headers = true;
+      }
+    });
+    const _hn = window.location.hostname;
+    if (_hn.endsWith(".hf.space") || _hn.includes(".dev.")) {
+      const _origin = _hn.includes(".dev.")
+        ? `https://moon-${_hn.split(".")[1]}.dev.spaces.huggingface.tech`
+        : "https://huggingface.co";
+      window.parent.postMessage(ZEROGPU_HEADERS_MSG, _origin);
+    }
+    // ──────────────────────────────────────────────────────────────────────────
+
+    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client@1.15.2/dist/index.min.js";
+    import WaveSurfer from "https://cdn.jsdelivr.net/npm/wavesurfer.js@7.10.0/dist/wavesurfer.esm.js";
+
+    // ── DOM refs ─────────────────────────────────────────────────────────────
+    const promptInput     = document.getElementById("prompt-input");
+    const lyricsInput     = document.getElementById("lyrics-input");
+    const generateBtn     = document.getElementById("generate-btn");
+    const inspireBtn      = document.getElementById("inspire-btn");
+    const statusBar       = document.getElementById("status-bar");
+    const outputSection   = document.getElementById("output-section");
+    const playBtn         = document.getElementById("play-btn");
+    const timeDisplay     = document.getElementById("time-display");
+    const downloadBtn     = document.getElementById("download-btn");
+    const durationSlider  = document.getElementById("duration-slider");
+    const durationValue   = document.getElementById("duration-value");
+    const loraWeightSlider = document.getElementById("lora-weight-slider");
+    const loraWeightValue  = document.getElementById("lora-weight-value");
+    const loraPathInput   = document.getElementById("lora-path-input");
+    const seedInput       = document.getElementById("seed-input");
+
+    // ── Slider live-value display ────────────────────────────────────────────
+    durationSlider.addEventListener("input", () => {
+      durationValue.textContent = `${durationSlider.value}s`;
+    });
+    loraWeightSlider.addEventListener("input", () => {
+      loraWeightValue.textContent = parseFloat(loraWeightSlider.value).toFixed(2);
+    });
+
+    // ── WaveSurfer init ──────────────────────────────────────────────────────
+    const ws = WaveSurfer.create({
+      container:      "#waveform",
+      waveColor:      "#7c6aff",
+      progressColor:  "#4dff91",
+      cursorColor:    "rgba(255,255,255,0.15)",
+      barWidth:       2,
+      barGap:         1,
+      barRadius:      2,
+      height:         80,
+      normalize:      true,
+      backend:        "WebAudio",
+    });
+
+    ws.on("play",  () => { playBtn.textContent = "⏸"; });
+    ws.on("pause", () => { playBtn.textContent = "▶"; });
+    ws.on("finish",() => { playBtn.textContent = "▶"; });
+    ws.on("audioprocess", updateTime);
+    ws.on("ready", updateTime);
+
+    playBtn.addEventListener("click", () => ws.playPause());
+
+    function updateTime() {
+      const cur = ws.getCurrentTime();
+      const dur = ws.getDuration();
+      timeDisplay.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    }
+
+    function fmt(secs) {
+      const m = Math.floor(secs / 60);
+      const s = Math.floor(secs % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // ── Gradio client (connects to THIS Space's origin) ──────────────────────
+    let gradioClient = null;
+
+    async function getClient() {
+      if (!gradioClient) {
+        gradioClient = await Client.connect(window.location.origin);
+      }
+      return gradioClient;
+    }
+
+    // ── UI state management ──────────────────────────────────────────────────
+    function setUIState(state) {
+      if (state === "loading") {
+        generateBtn.disabled = true;
+        generateBtn.textContent = "";
+        generateBtn.innerHTML = '<span class="spinner"></span> Generating…';
+        generateBtn.classList.add("loading");
+        inspireBtn.disabled = true;
+      } else {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate";
+        generateBtn.classList.remove("loading");
+        inspireBtn.disabled = false;
+      }
+    }
+
+    function setStatus(msg, type = "") {
+      statusBar.textContent = msg;
+      statusBar.className = "status-bar" + (type ? ` ${type}` : "");
+    }
+
+    function clearStatus() {
+      statusBar.textContent = "";
+      statusBar.className = "status-bar";
+    }
+
+    // ── Load audio into WaveSurfer ───────────────────────────────────────────
+    async function loadAudio(fileData) {
+      // Gradio returns { url: "...", ... } or a plain string URL
+      const url = typeof fileData === "string" ? fileData
+        : (fileData?.url || fileData?.path || String(fileData));
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to fetch audio: ${res.status}`);
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      await ws.load(objectUrl);
+      downloadBtn.href = objectUrl;
+      outputSection.style.display = "block";
+      outputSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      ws.play();
+    }
+
+    // ── Generate ─────────────────────────────────────────────────────────────
+    generateBtn.addEventListener("click", async () => {
+      const prompt = promptInput.value.trim();
+      const lyrics = lyricsInput.value.trim();
+
+      if (!prompt) {
+        setStatus("Please enter some style tags (e.g. lo-fi, chill, piano)", "error");
+        promptInput.focus();
+        return;
+      }
+      if (!lyrics) {
+        setStatus("Please write some lyrics (use [verse], [chorus] markers)", "error");
+        lyricsInput.focus();
+        return;
+      }
+
+      setUIState("loading");
+      clearStatus();
+
+      try {
+        const client = await getClient();
+
+        const job = client.submit("/generate", {
+          prompt:            prompt,
+          lyrics:            lyrics,
+          audio_duration:    parseFloat(durationSlider.value),
+          infer_step:        8,
+          guidance_scale:    0.0,
+          seed:              parseInt(seedInput.value, 10),
+          lora_name_or_path: loraPathInput.value.trim(),
+          lora_weight:       parseFloat(loraWeightSlider.value),
+        });
+
+        for await (const msg of job) {
+          if (msg.type === "status") {
+            const s = msg;
+            if (s.queue_size > 0) {
+              const eta = s.eta != null ? ` · ETA ~${Math.round(s.eta)}s` : "";
+              setStatus(`Queue position ${s.position}/${s.queue_size}${eta}`);
+            } else if (s.stage === "generating" || s.status === "generating") {
+              setStatus("Generating…");
+            }
+          } else if (msg.type === "data") {
+            const fileData = msg.data?.[0];
+            if (!fileData) throw new Error("No audio data returned");
+            await loadAudio(fileData);
+            setStatus("Done!", "success");
+            setTimeout(clearStatus, 3000);
+          }
+        }
+      } catch (err) {
+        console.error("Generate error:", err);
+        setStatus(`Error: ${err.message}`, "error");
+      } finally {
+        setUIState("idle");
+      }
+    });
+
+    // ── Inspire me ───────────────────────────────────────────────────────────
+    inspireBtn.addEventListener("click", async () => {
+      inspireBtn.disabled = true;
+      inspireBtn.textContent = "…";
+
+      try {
+        const client = await getClient();
+        const result = await client.predict("/inspire", {
+          genre_hint: promptInput.value.trim(),
+        });
+        const lyrics = result?.data?.[0] || "";
+        if (lyrics.startsWith("[Error")) {
+          setStatus(lyrics, "error");
+        } else {
+          lyricsInput.value = lyrics;
+          clearStatus();
+        }
+      } catch (err) {
+        setStatus(`Inspire failed: ${err.message}`, "error");
+      } finally {
+        inspireBtn.disabled = false;
+        inspireBtn.textContent = "✨ Inspire me";
+      }
+    });
+
+    // ── Initial ready state ──────────────────────────────────────────────────
+    // Pre-connect client eagerly so first generate is faster
+    getClient().catch(console.error);
+  </script>
+
+</body>
+</html>
