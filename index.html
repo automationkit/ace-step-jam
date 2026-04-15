@@ -779,7 +779,7 @@
             `<div class="bar" style="height:${15 + Math.random() * 85}%"></div>`
           ).join("");
           const thumbHtml = song.thumb_url
-            ? `<img src="${esc(song.thumb_url)}" style="width:24px;height:24px;border-radius:4px;object-fit:cover;flex-shrink:0;" loading="lazy" />`
+            ? `<img src="${esc(song.thumb_url)}" style="width:24px;height:24px;border-radius:4px;object-fit:cover;flex-shrink:0;" loading="lazy" onerror="this.style.display='none'" />`
             : '';
           card.innerHTML = `
             <div class="song-card-top">
